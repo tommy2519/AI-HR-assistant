@@ -1,3 +1,5 @@
 .venv/
 .env
 data/resumes/
+__pycache__/
+.pytest_cache/
