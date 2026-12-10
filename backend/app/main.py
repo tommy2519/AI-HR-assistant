@@ -27,3 +27,33 @@ def health_check() -> dict[str, str]:
     # FastAPI converts this dictionary to JSON automatically:
     # {"status": "ok"}, sent with HTTP status code 200 (OK).
     return {"status": "ok"}
+
+
+@app.get("/version")    # This create a get path where returns the version
+def version() -> dict[str, str]:
+
+    return {"version": "0.1.0"}
+
+
+# Get list of candidates
+@app.get("/candidates")
+def get_candidates() -> dict[str, str]:
+
+    # Query to get all the candidates
+    return {"candidates": "candidates"}
+
+
+# Get candidate by id
+@app.get("/candidates/{id}")
+def get_candidates_by_id(id: int) -> dict[str, str]:
+
+    # Do the query by id to candidate
+    return {"candidate": "candidate_name"}
+
+
+# Query parameters to candidates
+@app.get("/candidates/")
+async def get_candidates_by_query(skip: int = 0, limit: int = 100) -> dict[str, str]:
+
+    # Do the search by query parameter
+    return {"results_query": "candidates"}
