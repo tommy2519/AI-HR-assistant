@@ -21,6 +21,10 @@ function App() {
   const [newEmail, setNewEmail] = useState("");
   const [newSkills, setNewSkills] = useState("");
 
+  // What the recruiter has typed into the search box
+  const [searchWord, setSearchWord] = useState("");
+
+
 
   // Runs once, after the page first appears: load the candidates.
   useEffect(() => {
@@ -66,6 +70,24 @@ function App() {
 
   }
 
+  // Ask the backend for the candidates that match the search word.
+  async function searchCandidates() {
+    // Start from the list endpoint. Add the filter only when something was typed.
+    let requestUrl = `${API_URL}/candidates`;
+    const cleanedSearchWord = searchWord.trim();
+
+    if (cleanedSearchWord !== "") {
+      // endcodeURIComponent makes the text safe to put in a URL.
+      requestUrl += `?search_word=${encodeURIComponent(cleanedSearchWord)}`
+    }
+
+    const response = await fetch(requestUrl);
+    const foundCandidates: Candidate[] = await response.json();
+
+    // Replace the list on the page with the search result.
+    setCandidates(foundCandidates);
+  }
+
   return (
     <main>
       <h1>AI HR Assistant</h1>
@@ -98,6 +120,23 @@ function App() {
         />
         <button type="submit">Add candidate</button>
       </form>
+
+      {/* The search box: filter the candidates by one skill. */}
+      <form 
+        onSubmit={(SubmitEvent) => {
+          // Stop the browser from reloading the page.
+          SubmitEvent.preventDefault();
+          searchCandidates();
+        }}
+      >
+        <input
+          placeholder="Search by skill, for example python"
+          value={searchWord}
+          onChange={(changeEvent) => setSearchWord(changeEvent.target.value)}
+        />
+        <button type="submit">Search</button>
+      </form>
+
       <ul>
         {/* One list item per candidate. React needs a unique key for each. */}
         {candidates.map((candidate) => (
