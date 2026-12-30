@@ -6,6 +6,10 @@ type Candidate = {
   name: string;
   // A list of text values, for example ["python", "sql"].
   skills: string[];
+  email?: string;
+  city?: string | null;
+  years_of_experience?: number | null;
+  summary?: string | null;
 };
 
 // The address of the backend API.
@@ -24,6 +28,8 @@ function App() {
   // What the recruiter has typed into the search box
   const [searchWord, setSearchWord] = useState("");
 
+  // The candidate whose details are shown. Null means: none selected.
+  const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null)
 
 
   // Runs once, after the page first appears: load the candidates.
@@ -88,6 +94,15 @@ function App() {
     setCandidates(foundCandidates);
   }
 
+  // Load one candidate from the backend and show the details panel.
+  async function showCandidateDetails(candidateID: number) {
+    const response = await fetch(`${API_URL}/candidates/${candidateID}`);
+    const loadedCandidate: Candidate = await response.json();
+
+    // Stroring the candidate in state makes the details panel appear.
+    setSelectedCandidate(loadedCandidate);
+  }
+
   return (
     <main>
       <h1>AI HR Assistant</h1>
@@ -141,11 +156,32 @@ function App() {
         {/* One list item per candidate. React needs a unique key for each. */}
         {candidates.map((candidate) => (
           <li key={candidate.id}>
-            {/* The name, then the skills joined into one text: "python, sql". */}
-            {candidate.name}: {candidate.skills.join(", ")}
+            {/* Clicking the name loads and shows this candidate's details. */}
+            <button type="button" onClick={() => showCandidateDetails(candidate.id)}>
+              {candidate.name}
+            </button>
+            : {candidate.skills.join(", ")}
           </li>
         ))}
       </ul>
+
+      {/* The details panel: shown only when a candidate is selected. */}
+      {selectedCandidate !== null && (
+        <section>
+          <h2>{selectedCandidate.name}</h2>
+          <p>Email: {selectedCandidate.email ?? "not available"}</p>
+          <p>City: {selectedCandidate.city ?? "not available"}</p>
+          <p>Years of experience: {selectedCandidate.years_of_experience ?? "not available"}</p>
+          <p>Skills: {selectedCandidate.skills.join(", ") ?? "not available"}</p>
+          <p>Summary: {selectedCandidate.summary ?? "not available"}</p>
+
+          {/* Setting the state back to null hides the panel. */}
+          <button type="button" onClick={() => setSelectedCandidate(null)}>
+            Close
+          </button>
+        </section>
+      )}
+
       <p>{candidates.length} Candidates</p>
     </main>
   );
